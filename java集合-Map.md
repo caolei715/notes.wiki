@@ -55,6 +55,9 @@ void transfer(Entry[] newTable, boolean rehash) {
    + 查询性能不同，HashTable因为加锁了，所以慢
    + HashTable的key和value不能是null值，这是jdk规范导致的
    + hash值算法不同，HashTable用hashCode直接取模，而HashMap是进行了扰动算法后进行与运算。
+ ### 2.ConcurrentHashMap和Hashtable的区别
+   + Hashtable是整体加一把锁，所以当数据量达到一定程序的时候，锁定时间长，性能就会很差。ConcurrentHashMap引入分隔机制，不论变的多大只锁定一部分，其它线程不必等待迭代完了才能访问
+
 
 
 
