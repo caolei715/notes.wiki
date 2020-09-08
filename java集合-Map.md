@@ -58,6 +58,10 @@ h^(h>>>7) ^ (h >>> 4);
    + 保持平衡是需要付出代价的，但是这样的代价比遍历线性表要少，所以当长度超过8时使用红黑树，如果链表长度短根本不需要引入红黑，这样反而会降低查询效率
 #### 9.哈希种子(hasSeed)是什么？
    + 为了让哈希值更散列，通过环境变量`jdk.map.althashing.threshold`来配置
+#### 10.modCount干什么用？
+   + 为了防止并发操作，在遍历的过程中删除时提供的一种快速失败机制。
+   + remove的时候modCount加1，而迭代器的expectedModCount并没有变化，所以下一次操作的时候就报异常了
+   + 可以使用迭代器的remove方法来避免，因为这里同时修改了modCount和expectedModCount
 ### HashTable
  #### 1.HashTable与HashMap的不同？
    + 默认容量不同，扩容方式不同，tablel默认11，扩容是2倍+1，而map是直接2倍
