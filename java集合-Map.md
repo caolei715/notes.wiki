@@ -24,5 +24,12 @@ void transfer(Entry[] newTable, boolean rehash) {
 }
 ```
    + https://www.bilibili.com/video/BV1mT4y177YC?from=search&seid=3794975601011959813
-### 4.HashMap是
+### 4.HashMap的put过程(jdk1.8)
+   + 1.先计算key的hashCode
+   + 2.检查是否初始化已经，没有的话需要先初始化
+   + 3.如果没有hash冲突，直接放入桶中。有冲突直接插入到链表尾部。此时如果链表长度等于阈值8，且数组长度大于等于64，则转为红黑树，如果数组长度小于64优先扩容。
+   + 4.如果key已经存在则覆盖
+   + 5.如果桶满了（容量16 * 加载因子0.75），就需要 resize（扩容2倍后重排）
+### 5.HashMpa红黑树转链表？
+   + hashMap的红黑树不一定小于6的时候才会转换为链表，而是只有在resize的时候才会根据 UNTREEIFY_THRESHOLD 进行转换。
 
