@@ -115,8 +115,28 @@ System.out.println(UNSAFE.getObject(person.table,base+2*ns));
 
 ### ConcurrentHashMap(jdk1.8)
 #### 1.概述
-   + JDK1.8的实现已经摒弃了Segment的概念，而是直接用Node数组+链表+红黑树的数据结构来实现，并发控制使用Synchronized和CAS来操作，整个看起来就像是优化过且线程安全的HashMap，虽然在JDK1.8中还能看到Segment的数据结构，但是已经简化了属性，只是为了兼容旧版本
++ JDK1.8的实现已经摒弃了Segment的概念，而是直接用Node数组+链表+红黑树的数据结构来实现，并发控制使用Synchronized和CAS来操作，整个看起来就像是优化过且线程安全的HashMap，虽然在JDK1.8中还能看到Segment的数据结构，但是已经简化了属性，只是为了兼容旧版本
++ 在初始化的时候是一个空实现，具体的初始化是在put操作中实现的，属于懒汉模式
++ 
 ![ConcurrentHashMap数据结构](https://upload-images.jianshu.io/upload_images/5220087-63281d7b737f1109.png)
+#### 2.put操作
++ 如果没有初始化就先调用initTable（）方法来进行初始化过程
++ 如果没有hash冲突就直接CAS插入
++ 如果还在进行扩容操作就先进行扩容
++ 如果存在hash冲突，就加锁来保证线程安全，这里有两种情况，一种是链表形式就直接遍历到尾端插入，一种是红黑树就按照红黑树结构插入
++ 最后一个如果Hash冲突时会形成Node链表，在链表长度超过8，Node数组超过64时会将链表结构转换为红黑树的结构，break再一次进入循环
++ 如果添加成功就调用addCount（）方法统计size，并且检查是否需要扩容
+#### 3.get操作
++ 计算hash值，定位到该table索引位置，如果是首节点符合就返回
++ 如果遇到扩容的时候，会调用标志正在扩容节点ForwardingNode的find方法，查找该节点，匹配就返回
++ 以上都不符合的话，就往下遍历节点，匹配就返回，否则最后就返回null
+#### 4.size操作
++ 在JDK1.8版本中，对于size的计算，在扩容和addCount()方法就已经有处理了，JDK1.7是在调用size()方法才去计算，其实在并发集合中去计算size是没有多大的意义的，因为size是实时在变的，只能计算某一刻的大小，但是某一刻太快了，人的感知是一个时间段，所以并不是很精确
+***
+### ConcurrentHashMap 1.7和1.8的区别
++ JDK1.8的实现降低锁的粒度，JDK1.7版本锁的粒度是基于Segment的，包含多个HashEntry，而JDK1.8锁的粒度就是HashEntry（首节点）
++ JDK1.7版本的实现ReentrantLock+Segment+HashEntry，JDK1.8版本的实现synchronized+CAS+HashEntry+红黑树
++  
 ***
 ### 参考：
 + https://www.jianshu.com/p/865c813f2726
