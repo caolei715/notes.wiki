@@ -76,6 +76,7 @@ h^(h>>>7) ^ (h >>> 4);
 #### 1.ConcurrentHashMap概述
    + 并发级别指的是segments的个数，segments最多只能有2的16次方个
    + 采用局部扩容，当超过segments的容量*加载因子时就对当前segments进行扩容，2倍
+   + key不能为null
 #### 2.jdk1.7的ConcurrentHashMap初始化过程
    + 先计算segments的容量，生成segments数组，都是2的幂次方
    + 再计算每个segments的容量，也都是2的幂次方
@@ -91,6 +92,11 @@ int ns=UNSAFE.arrayIndexScale(String[].class);
 int base=UNSAFE.arrayBaseoffset(String[].class);
 System.out.println(UNSAFE.getObject(person.table,base+2*ns));
 ```
+#### 4.jdk1.7的ConcurrentHashMap的put操作过程
+   + 用key的hashCode先计算segment的下标，用hashCode高位与segmentMash(segments.length-1)做与位运算
+   + 再用key的hashCode计算在segment当中数组的下标，用hashCode低位与hashEntry[].length-1做与位运算
+   + 通过UNSAFE操作复制s0的属性，生成segment，再通过UNSAFE操作插入segment，过程中有多次check防止并发
+   + 
 
 
 
