@@ -116,7 +116,7 @@ System.out.println(UNSAFE.getObject(person.table,base+2*ns));
 ### ConcurrentHashMap(jdk1.8)
 #### 1.概述
    + JDK1.8的实现已经摒弃了Segment的概念，而是直接用Node数组+链表+红黑树的数据结构来实现，并发控制使用Synchronized和CAS来操作，整个看起来就像是优化过且线程安全的HashMap，虽然在JDK1.8中还能看到Segment的数据结构，但是已经简化了属性，只是为了兼容旧版本
-
+![ConcurrentHashMap数据结构](https://upload-images.jianshu.io/upload_images/5220087-63281d7b737f1109.png)
 ***
 ### 参考：
 + https://www.jianshu.com/p/865c813f2726
