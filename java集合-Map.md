@@ -82,8 +82,15 @@ h^(h>>>7) ^ (h >>> 4);
    + 再生成第0个segments的元素，用来做为元数据，便于后面put时使用
 #### 3.CAS
    + 采用乐观锁的方式，由操作系统在内存中完成元子操作
-   + unsafe操作`UNSAFE.compareAndSwapInt(person,I_OFFSET,person.i,person.i+1)`
-person:操作对象，I_OFFSET：属性的偏移量（），当前值：person.i，预期值：person.i+1
+   + unsafe操作`UNSAFE.compareAndSwapInt(person,I_OFFSET,person.i,person.i+1)`，person:操作对象，I_OFFSET：属性的偏移量（），当前值：person.i，预期值：person.i+1
+   + 取数组中第2个元素
+```
+//数组中存放的对象的对象头大小
+int ns=UNSAFE.arrayIndexScale(String[].class);
+//数组中第一个元素的起始位置
+int base=UNSAFE.arrayBaseoffset(String[].class);
+System.out.println(UNSAFE.getObject(person.table,base+2*ns));
+```
 
 
 
