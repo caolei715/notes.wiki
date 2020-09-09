@@ -62,6 +62,9 @@ h^(h>>>7) ^ (h >>> 4);
    + 为了防止并发操作，在遍历的过程中删除时提供的一种快速失败机制。
    + remove的时候modCount加1，而迭代器的expectedModCount并没有变化，所以下一次操作的时候就报异常了
    + 可以使用迭代器的remove方法来避免，因为这里同时修改了modCount和expectedModCount
+
+***
+
 ### HashTable
  #### 1.HashTable与HashMap的不同？
    + 默认容量不同，扩容方式不同，tablel默认11，扩容是2倍+1，而map是直接2倍
@@ -71,6 +74,8 @@ h^(h>>>7) ^ (h >>> 4);
    + hash值算法不同，HashTable用hashCode直接取模，而HashMap是进行了扰动算法后进行与运算。
  ### 2.ConcurrentHashMap和Hashtable的区别
    + Hashtable是整体加一把锁，所以当数据量达到一定程序的时候，锁定时间长，性能就会很差。ConcurrentHashMap引入分隔机制，不论变的多大只锁定一部分，其它线程不必等待迭代完了才能访问
+
+***
 
 ### ConcurrentHashMap
 #### 1.ConcurrentHashMap概述
@@ -95,8 +100,9 @@ System.out.println(UNSAFE.getObject(person.table,base+2*ns));
 #### 4.jdk1.7的ConcurrentHashMap的put操作过程
    + 用key的hashCode先计算segment的下标，用hashCode高位与segmentMash(segments.length-1)做与位运算
    + 再用key的hashCode计算在segment当中数组的下标，用hashCode低位与hashEntry[].length-1做与位运算
-   + 通过UNSAFE操作复制s0的属性，生成segment，再通过UNSAFE操作插入segment，过程中有多次check防止并发
-   + 
+   + 利用继承过来的ReentrantLock尝试获取锁，获取到直接CAS插入到指定位置，如果有其它线程已经获取到锁，就通过自旋(自旋就是一个循环获取锁的过程)的方式继续调用tryLock()方法去获取锁，超过指定次数就挂起，等待唤醒
+   + CAS插入方式，通过UNSAFE操作复制s0的属性，生成segment，再通过UNSAFE操作插入segment，过程中有多次check防止并发
+   + 自旋次数,如果cpu核心>1那么就是64次，否则一次
 
 
 
