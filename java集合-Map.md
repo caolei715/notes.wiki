@@ -72,6 +72,14 @@ h^(h>>>7) ^ (h >>> 4);
  ### 2.ConcurrentHashMap和Hashtable的区别
    + Hashtable是整体加一把锁，所以当数据量达到一定程序的时候，锁定时间长，性能就会很差。ConcurrentHashMap引入分隔机制，不论变的多大只锁定一部分，其它线程不必等待迭代完了才能访问
 
+### ConcurrentHashMap
+#### 1.ConcurrentHashMap概述
+   + 并发级别指的是segments的个数，segments最多只能有2的16次方个
+   + 采用局部扩容，当超过segments的容量*加载因子时就对当前segments进行扩容，2倍
+#### 2.ConcurrentHashMap初始化过程
+   + 先计算segments的容量，生成segments数组，都是2的幂次方
+   + 再计算每个segments的容量，也都是2的幂次方
+   + 再生成第0个segments的元素，用来做为元数据，便于后面put时使用
 
 
 
