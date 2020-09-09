@@ -76,10 +76,14 @@ h^(h>>>7) ^ (h >>> 4);
 #### 1.ConcurrentHashMap概述
    + 并发级别指的是segments的个数，segments最多只能有2的16次方个
    + 采用局部扩容，当超过segments的容量*加载因子时就对当前segments进行扩容，2倍
-#### 2.ConcurrentHashMap初始化过程
+#### 2.jdk1.7的ConcurrentHashMap初始化过程
    + 先计算segments的容量，生成segments数组，都是2的幂次方
    + 再计算每个segments的容量，也都是2的幂次方
    + 再生成第0个segments的元素，用来做为元数据，便于后面put时使用
+#### 3.CAS
+   + 采用乐观锁的方式，由操作系统在内存中完成元子操作
+   + unsafe操作`UNSAFE.compareAndSwapInt(person,I_OFFSET,person.i,person.i+1)`
+person:操作对象，I_OFFSET：属性的偏移量（），当前值：person.i，预期值：person.i+1
 
 
 
