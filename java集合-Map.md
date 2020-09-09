@@ -77,14 +77,15 @@ h^(h>>>7) ^ (h >>> 4);
 
 ***
 
-### ConcurrentHashMap
-#### 1.ConcurrentHashMap概述
+### ConcurrentHashMap(jdk1.7)
+#### 1.概述
+   + ConcurrentHashMap的数据结构是由一个Segment数组和多个HashEntry组成
    + 并发级别指的是segments的个数，segments最多只能有2的16次方个
    + 采用局部扩容，当超过segments的容量*加载因子时就对当前segments进行扩容，2倍
    + key不能为null
-#### 2.jdk1.7的ConcurrentHashMap初始化过程
-   + 先计算segments的容量，生成segments数组，都是2的幂次方
-   + 再计算每个segments的容量，也都是2的幂次方
+#### 2.初始化过程
+   + 先计算segments的容量，生成segments数组，都是2的幂次方，默认16
+   + 再计算每个segments的容量，也都是2的幂次方，最小容量2
    + 再生成第0个segments的元素，用来做为元数据，便于后面put时使用
 #### 3.CAS
    + 采用乐观锁的方式，由操作系统在内存中完成元子操作
@@ -97,12 +98,27 @@ int ns=UNSAFE.arrayIndexScale(String[].class);
 int base=UNSAFE.arrayBaseoffset(String[].class);
 System.out.println(UNSAFE.getObject(person.table,base+2*ns));
 ```
-#### 4.jdk1.7的ConcurrentHashMap的put操作过程
+#### 4.put操作过程
    + 用key的hashCode先计算segment的下标，用hashCode高位与segmentMash(segments.length-1)做与位运算
    + 再用key的hashCode计算在segment当中数组的下标，用hashCode低位与hashEntry[].length-1做与位运算
    + 利用继承过来的ReentrantLock尝试获取锁，获取到直接CAS插入到指定位置，如果有其它线程已经获取到锁，就通过自旋(自旋就是一个循环获取锁的过程)的方式继续调用tryLock()方法去获取锁，超过指定次数就挂起，等待唤醒
    + CAS插入方式，通过UNSAFE操作复制s0的属性，生成segment，再通过UNSAFE操作插入segment，过程中有多次check防止并发
    + 自旋次数,如果cpu核心>1那么就是64次，否则一次
+#### 5.get操作过程
+   + ConcurrentHashMap的get操作跟HashMap类似，只是ConcurrentHashMap第一次需要经过一次hash定位到Segment的位置，然后再hash定位到指定的HashEntry，遍历该HashEntry下的链表进行对比，成功就返回，不成功就返回null
+#### 6.size()操作
+   + 因为他是并发操作的，就是在你计算size的时候，他还在并发的插入数据，可能会导致你计算出来的size和你实际的size有相差（在你return size的时候，插入了多个数据），要解决这个问题，JDK1.7版本用两种方案
+   + 第一种方案他会使用不加锁的模式去尝试多次计算ConcurrentHashMap的size，最多三次，比较前后两次计算的结果，结果一致就认为当前没有元素加入，计算的结果是准确的
+   + 第二种方案是如果第一种方案不符合，他就会给每个Segment加上锁，然后计算ConcurrentHashMap的size返回
 
+***
 
+### ConcurrentHashMap(jdk1.8)
+#### 1.概述
+   + JDK1.8的实现已经摒弃了Segment的概念，而是直接用Node数组+链表+红黑树的数据结构来实现，并发控制使用Synchronized和CAS来操作，整个看起来就像是优化过且线程安全的HashMap，虽然在JDK1.8中还能看到Segment的数据结构，但是已经简化了属性，只是为了兼容旧版本
 
+***
+### 参考：
++ https://www.jianshu.com/p/865c813f2726
++ https://www.bilibili.com/video/BV1x741117jq?p=3
++ https://www.jianshu.com/p/ace20ab375bd
