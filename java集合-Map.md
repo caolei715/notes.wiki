@@ -89,6 +89,7 @@ h^(h>>>7) ^ (h >>> 4);
    + 再生成第0个segments的元素，用来做为元数据，便于后面put时使用
 #### 3.CAS
    + 采用乐观锁的方式，由操作系统在内存中完成元子操作
+   + 存在 ABA 问题（ABA 问题是指在 CAS 两次检查操作期间，目标变量的值由 A 变为 B，又变回 A，但是 CAS 看不到这中间的变换，对它来说目标变量的值并没有发生变化，一直是 A，所以 CAS 操作会继续更新目标变量的值。）
    + unsafe操作`UNSAFE.compareAndSwapInt(person,I_OFFSET,person.i,person.i+1)`，person:操作对象，I_OFFSET：属性的偏移量（），当前值：person.i，预期值：person.i+1
    + 取数组中第2个元素
 ```
@@ -142,3 +143,4 @@ System.out.println(UNSAFE.getObject(person.table,base+2*ns));
 + https://www.jianshu.com/p/865c813f2726
 + https://www.bilibili.com/video/BV1x741117jq?p=3
 + https://www.jianshu.com/p/ace20ab375bd
++ https://www.imooc.com/article/297382
